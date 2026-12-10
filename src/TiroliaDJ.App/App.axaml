@@ -1,0 +1,430 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:TiroliaDJ.App"
+             x:Class="TiroliaDJ.App.App"
+             RequestedThemeVariant="Light">
+  <!-- Colours and shapes come from the current skin (see Skins.cs) through DynamicResource, so a skin switch is live. -->
+
+  <!-- Icons: drawn shapes instead of font characters (which differ in size and position per font and per OS). Each fits
+       a 14 x 14 box and is centred by its visual weight: the play triangle sits a little right of the box centre, so its
+       centre of gravity is in the middle and it looks centred. -->
+  <Application.Resources>
+    <StreamGeometry x:Key="IconPlay">M 4,1.5 L 13,7 L 4,12.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconPause">M 3,2 H 6 V 12 H 3 Z M 8,2 H 11 V 12 H 8 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconStop">M 2.75,2.75 H 11.25 V 11.25 H 2.75 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconEject">M 7,1.75 L 12.5,7.75 H 1.5 Z M 1.5,9.75 H 12.5 V 12.25 H 1.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconUp">M 7,2.75 L 12,9.25 H 2 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconDown">M 2,4.75 H 12 L 7,11.25 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconGear">F0 M 11.52,5.70 L 13.32,6.00 L 13.32,8.00 L 11.52,8.30 L 11.11,9.28 L 12.18,10.76 L 10.76,12.18 L 9.28,11.11 L 8.30,11.52 L 8.00,13.32 L 6.00,13.32 L 5.70,11.52 L 4.72,11.11 L 3.24,12.18 L 1.82,10.76 L 2.89,9.28 L 2.48,8.30 L 0.68,8.00 L 0.68,6.00 L 2.48,5.70 L 2.89,4.72 L 1.82,3.24 L 3.24,1.82 L 4.72,2.89 L 5.70,2.48 L 6.00,0.68 L 8.00,0.68 L 8.30,2.48 L 9.28,2.89 L 10.76,1.82 L 12.18,3.24 L 11.11,4.72 Z M 9.1,7 A 2.1,2.1 0 1 0 4.9,7 A 2.1,2.1 0 1 0 9.1,7 Z</StreamGeometry>
+    <!-- line icons (drawn with a pen, see Path.line) -->
+    <StreamGeometry x:Key="IconClose">M 3.5,3.5 L 10.5,10.5 M 10.5,3.5 L 3.5,10.5</StreamGeometry>
+    <StreamGeometry x:Key="IconPlus">M 7,2.5 V 11.5 M 2.5,7 H 11.5</StreamGeometry>
+    <StreamGeometry x:Key="IconArrowRight">M 2,7 H 11.5 M 8,3.5 L 11.5,7 L 8,10.5</StreamGeometry>
+    <StreamGeometry x:Key="IconGrip">M 9.5,3.5 L 3.5,9.5 M 9.5,6.5 L 6.5,9.5</StreamGeometry>
+    <!-- the jingle board: put in a window of its own / back into the main window (line icons) -->
+    <StreamGeometry x:Key="IconPopOut">M 6,2.5 H 2.5 V 11.5 H 11.5 V 8 M 8.5,2.5 H 11.5 V 5.5 M 11.5,2.5 L 6.5,7.5</StreamGeometry>
+    <StreamGeometry x:Key="IconPopIn">M 6,2.5 H 2.5 V 11.5 H 11.5 V 8 M 11.5,2.5 L 7,7 M 7,3.8 V 7 H 10.2</StreamGeometry>
+    <StreamGeometry x:Key="IconVolume">M 1.5,5 H 4 L 7.5,2 V 12 L 4,9 H 1.5 Z M 9.5,4.5 C 10.8,5.8 10.8,8.2 9.5,9.5 M 11.2,2.8 C 13.4,5 13.4,9 11.2,11.2</StreamGeometry>
+    <!-- the symbols a DJ can put on a jingle button: own drawings, filled, 14 x 14 like the other icons -->
+    <StreamGeometry x:Key="JingleIcon-star">M 7.00,0.90 L 8.59,5.32 L 13.28,5.46 L 9.57,8.33 L 10.88,12.84 L 7.00,10.20 L 3.12,12.84 L 4.43,8.33 L 0.72,5.46 L 5.41,5.32 Z</StreamGeometry>
+    <StreamGeometry x:Key="JingleIcon-heart">M 7,12.6 C 2.2,9.4 0.6,6.6 1.4,4.2 C 2.2,1.8 5.4,1.4 7,3.9 C 8.6,1.4 11.8,1.8 12.6,4.2 C 13.4,6.6 11.8,9.4 7,12.6 Z</StreamGeometry>
+    <StreamGeometry x:Key="JingleIcon-note">M 2.2,10.6 A 2.6,2 0 1 0 7.4,10.6 A 2.6,2 0 1 0 2.2,10.6 Z M 6.1,10.4 V 1.2 H 7.5 V 10.4 Z M 7.5,1.2 C 8.7,3.3 12.4,3.8 11.4,7.6 C 10.9,5.6 9.3,5 7.5,4.8 Z</StreamGeometry>
+    <StreamGeometry x:Key="JingleIcon-bell">M 7,1 C 7.6,1 8,1.4 8,2 C 10,2.5 11,4.2 11,6.4 V 9 L 12.6,10.8 H 1.4 L 3,9 V 6.4 C 3,4.2 4,2.5 6,2 C 6,1.4 6.4,1 7,1 Z M 5.4,11.6 H 8.6 C 8.6,12.6 7.9,13.2 7,13.2 C 6.1,13.2 5.4,12.6 5.4,11.6 Z</StreamGeometry>
+    <StreamGeometry x:Key="JingleIcon-mic">M 7,0.8 C 8.3,0.8 9.2,1.7 9.2,3 V 6.6 C 9.2,7.9 8.3,8.8 7,8.8 C 5.7,8.8 4.8,7.9 4.8,6.6 V 3 C 4.8,1.7 5.7,0.8 7,0.8 Z M 2.8,6 H 3.9 C 3.9,8.1 5.3,9.8 7,9.8 C 8.7,9.8 10.1,8.1 10.1,6 H 11.2 C 11.2,8.5 9.5,10.6 7.6,10.9 V 12.2 H 9.6 V 13.3 H 4.4 V 12.2 H 6.4 V 10.9 C 4.5,10.6 2.8,8.5 2.8,6 Z</StreamGeometry>
+    <StreamGeometry x:Key="JingleIcon-speaker">M 1.2,5 H 3.8 L 7.6,1.8 V 12.2 L 3.8,9 H 1.2 Z M 9.2,4.2 C 10.6,5.6 10.6,8.4 9.2,9.8 L 8.4,9 C 9.4,7.9 9.4,6.1 8.4,5 Z M 11,2.4 C 13.4,4.8 13.4,9.2 11,11.6 L 10.2,10.8 C 12.1,8.8 12.1,5.2 10.2,3.2 Z</StreamGeometry>
+    <StreamGeometry x:Key="JingleIcon-smile">F0 M 0.6,7 A 6.4,6.4 0 1 1 13.4,7 A 6.4,6.4 0 1 1 0.6,7 Z M 4.2,5.2 A 1,1 0 1 1 6.2,5.2 A 1,1 0 1 1 4.2,5.2 Z M 7.8,5.2 A 1,1 0 1 1 9.8,5.2 A 1,1 0 1 1 7.8,5.2 Z M 3.8,8 H 10.2 C 9.6,10 8.4,11 7,11 C 5.6,11 4.4,10 3.8,8 Z</StreamGeometry>
+    <StreamGeometry x:Key="JingleIcon-clock">F0 M 0.6,7 A 6.4,6.4 0 1 1 13.4,7 A 6.4,6.4 0 1 1 0.6,7 Z M 2,7 A 5,5 0 1 0 12,7 A 5,5 0 1 0 2,7 Z M 6.3,3 H 7.7 V 6.4 L 10,8.2 L 9.2,9.2 L 6.3,7.1 Z</StreamGeometry>
+    <StreamGeometry x:Key="JingleIcon-play">M 4,1.5 L 13,7 L 4,12.5 Z</StreamGeometry>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{DynamicResource WindowBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <!-- The Fluent theme forces large minimum sizes (e.g. 200 px) on bars and sliders; our meters are small. -->
+    <Style Selector="ProgressBar:vertical">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="MinWidth" Value="0" />
+    </Style>
+    <Style Selector="ProgressBar:horizontal">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="MinWidth" Value="0" />
+    </Style>
+    <Style Selector="ProgressBar">
+      <Setter Property="Foreground" Value="{DynamicResource VuFillBrush}" />
+      <Setter Property="Background" Value="{DynamicResource VuBackBrush}" />
+      <Setter Property="CornerRadius" Value="2" />
+    </Style>
+    <Style Selector="Slider:vertical">
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="Slider:horizontal">
+      <Setter Property="MinWidth" Value="0" />
+    </Style>
+    <Style Selector="TabStripItem">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="ListBox">
+      <Setter Property="Background" Value="{DynamicResource ListBrush}" />
+    </Style>
+    <!-- compact lists: Fluent spaces rows for touch screens; here about twice as many fit -->
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="DataGrid">
+      <Setter Property="Background" Value="{DynamicResource ListBrush}" />
+      <Setter Property="RowHeight" Value="26" />
+    </Style>
+    <Style Selector="DataGridColumnHeader">
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="Padding" Value="10,2" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="Background" Value="{DynamicResource ButtonBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ButtonTextBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ButtonBorderBrush}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlRadius}" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <!-- the Stream button: red while on air, amber while connecting, also under the mouse and when pressed -->
+    <Style Selector="Button.onair">
+      <Setter Property="Background" Value="{DynamicResource OnAirBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnOnAirBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource OnAirBrush}" />
+    </Style>
+    <Style Selector="Button.onair:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource OnAirBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnOnAirBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource OnAirBrush}" />
+    </Style>
+    <Style Selector="Button.onair:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource OnAirBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnOnAirBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource OnAirBrush}" />
+    </Style>
+    <Style Selector="Button.warn">
+      <Setter Property="Background" Value="{DynamicResource WarnBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnWarnBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource WarnBrush}" />
+    </Style>
+    <Style Selector="Button.warn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource WarnBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnWarnBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource WarnBrush}" />
+    </Style>
+    <Style Selector="Button.warn:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource WarnBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnWarnBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource WarnBrush}" />
+    </Style>
+    <!-- the main answer of a dialog (OK, Save): accent colour, like the default button in Windows -->
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBorderBrush}" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <!-- the button bar at the bottom of a dialog -->
+    <Style Selector="Border.dialogbar">
+      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FrameBrush}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="Padding" Value="12,10" />
+    </Style>
+    <Style Selector="Border.dialogbar Button">
+      <Setter Property="MinWidth" Value="96" />
+      <Setter Property="MinHeight" Value="32" />
+    </Style>
+
+    <!-- selected rows: clearly the accent colour with readable text, in every skin -->
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+    </Style>
+    <Style Selector="DataGridColumnHeader">
+      <Setter Property="Background" Value="{DynamicResource HeaderBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+      <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="DataGridRow:selected:pointerover /template/ Rectangle#BackgroundRectangle">
+      <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="DataGridRow:selected">
+      <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+    </Style>
+    <!-- floating panel: title bar, body, resize grip -->
+    <Style Selector="local|FloatingPanel">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <!-- The frame is drawn last, over the content: if it were the outer border of the content, the title bar would be
+               clipped against the outside of the 1 px line and paint over it in the rounded corners. The 1 px padding keeps
+               the content just inside the line, as before. -->
+          <Panel>
+          <Border CornerRadius="{DynamicResource PanelRadius}" ClipToBounds="True" Background="{DynamicResource PanelBrush}" Padding="1">
+            <Grid RowDefinitions="Auto,*">
+              <Border x:Name="PART_Title" Classes="title" Cursor="SizeAll">
+                <DockPanel>
+                  <Button x:Name="PART_Close" DockPanel.Dock="Right" Padding="4,2" MinHeight="0" MinWidth="0"
+                          Background="Transparent" BorderThickness="0" VerticalAlignment="Center"
+                          Foreground="{DynamicResource TitleTextBrush}">
+                    <Path Classes="line" Data="{StaticResource IconClose}" />
+                  </Button>
+                  <TextBlock Text="{TemplateBinding Title}" VerticalAlignment="Center" />
+                </DockPanel>
+              </Border>
+              <ContentPresenter Grid.Row="1" Content="{TemplateBinding Content}" />
+              <Border x:Name="PART_Grip" Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                      Width="16" Height="16" Background="Transparent" Cursor="BottomRightCorner">
+                <Path Data="{StaticResource IconGrip}" Width="12" Height="12" Stretch="None" Stroke="{DynamicResource GripBrush}"
+                      StrokeThickness="1.2" StrokeLineCap="Round" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,1,1" />
+              </Border>
+            </Grid>
+          </Border>
+          <Border BorderBrush="{DynamicResource FrameBrush}" BorderThickness="1" CornerRadius="{DynamicResource PanelRadius}"
+                  IsHitTestVisible="False" />
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+
+    <!-- readouts: clock, times, song title -->
+    <Style Selector="Border.lcd">
+      <Setter Property="Background" Value="{DynamicResource LcdBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LcdBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlRadius}" />
+      <Setter Property="Padding" Value="5,2" />
+      <Setter Property="MinWidth" Value="52" />
+    </Style>
+    <Style Selector="Border.lcd TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource LcdTextBrush}" />
+    </Style>
+
+    <!-- title bars -->
+    <Style Selector="Border.title">
+      <Setter Property="Background" Value="{DynamicResource TitleBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FrameBrush}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="Padding" Value="8,4" />
+    </Style>
+    <Style Selector="Border.title TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource TitleTextBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- transport buttons: one size, icon in the middle; play / pause / stop form one connected group -->
+    <!-- larger than the lists: these are pressed on air, also by DJs whose hands are not so steady any more -->
+    <Style Selector="Button.tp">
+      <Setter Property="Width" Value="48" />
+      <Setter Property="Height" Value="38" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.tp.text">
+      <Setter Property="Width" Value="NaN" />
+      <Setter Property="MinWidth" Value="40" />
+      <Setter Property="Padding" Value="10,0" />
+    </Style>
+    <Style Selector="Button.tp.first">
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlRadiusStart}" />
+    </Style>
+    <Style Selector="Button.tp.middle">
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Margin" Value="-1,0,0,0" />
+    </Style>
+    <Style Selector="Button.tp.last">
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlRadiusEnd}" />
+      <Setter Property="Margin" Value="-1,0,0,0" />
+    </Style>
+    <!-- a transport button that is switched on (Cue while previewing) -->
+    <Style Selector="Button.tp.on">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Button.tp.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+    </Style>
+    <!-- in a group the button under the mouse draws its highlighted edge over its neighbours -->
+    <Style Selector="Button.tp:pointerover">
+      <Setter Property="ZIndex" Value="1" />
+    </Style>
+    <!-- an icon takes the colour of its button (green play, red stop) and keeps it under the mouse -->
+    <Style Selector="Path.icon">
+      <Setter Property="Width" Value="14" />
+      <Setter Property="Height" Value="14" />
+      <Setter Property="Stretch" Value="None" />
+      <Setter Property="Fill" Value="{Binding $parent[Button].Foreground}" />
+    </Style>
+    <!-- line icons (close, plus, arrow) are drawn with a pen in the button's colour -->
+    <Style Selector="Path.line">
+      <Setter Property="Width" Value="14" />
+      <Setter Property="Height" Value="14" />
+      <Setter Property="Stretch" Value="None" />
+      <Setter Property="Stroke" Value="{Binding $parent[Button].Foreground}" />
+      <Setter Property="StrokeThickness" Value="1.6" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+    </Style>
+    <!-- the large remaining time of a deck: amber in the last 20 s, red in the last 10 s (only while it plays) -->
+    <Style Selector="Border.lcd.remaining">
+      <Setter Property="MinWidth" Value="96" />
+      <Setter Property="Padding" Value="8,0" />
+    </Style>
+    <Style Selector="Border.lcd.remaining.soon">
+      <Setter Property="Background" Value="{DynamicResource WarnBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource WarnBrush}" />
+    </Style>
+    <Style Selector="Border.lcd.remaining.soon TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource OnWarnBrush}" />
+    </Style>
+    <Style Selector="Border.lcd.remaining.end">
+      <Setter Property="Background" Value="{DynamicResource OnAirBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource OnAirBrush}" />
+    </Style>
+    <Style Selector="Border.lcd.remaining.end TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource OnOnAirBrush}" />
+    </Style>
+    <!-- level meters: green, amber from -9 dB, red from -3 dB -->
+    <Style Selector="ProgressBar.amber">
+      <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+    </Style>
+    <Style Selector="ProgressBar.red">
+      <Setter Property="Foreground" Value="{DynamicResource OnAirBrush}" />
+    </Style>
+
+    <!-- the on-air bar under the menu: one tile per state. Red = on air, amber = warning, accent = on, grey = off. The
+         code only switches classes, so nothing is looked up 12 times a second. -->
+    <Style Selector="Border.onairbar">
+      <Setter Property="Background" Value="{DynamicResource BarBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FrameBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource PanelRadius}" />
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="Margin" Value="6,4,6,0" />
+    </Style>
+    <Style Selector="Border.tile">
+      <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FrameBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlRadius}" />
+      <Setter Property="Padding" Value="12,4" />
+      <Setter Property="MinWidth" Value="150" />
+    </Style>
+    <!-- The texts of a tile: its own text, or the texts in its panel. Not "every text below the tile": the tile's
+         pop-up text (tooltip) belongs to the tile too, and it took these colours and sizes. On the red "on air" tile
+         that was white text on the white pop-up, which nobody could read (USER 25 nov). -->
+    <Style Selector="Border.tile > TextBlock, Border.tile > Panel TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- a second, smaller line in a tile (the number of listeners under "ON AIR") -->
+    <Style Selector="Border.tile > Panel TextBlock.sub">
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="Border.tile.onair">
+      <Setter Property="Background" Value="{DynamicResource OnAirBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource OnAirBrush}" />
+    </Style>
+    <Style Selector="Border.tile.onair > TextBlock, Border.tile.onair > Panel TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource OnOnAirBrush}" />
+    </Style>
+    <Style Selector="Border.tile.warn">
+      <Setter Property="Background" Value="{DynamicResource WarnBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource WarnBrush}" />
+    </Style>
+    <Style Selector="Border.tile.warn > TextBlock, Border.tile.warn > Panel TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource OnWarnBrush}" />
+    </Style>
+    <Style Selector="Border.tile.on">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Border.tile.on > TextBlock, Border.tile.on > Panel TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+    </Style>
+    <!-- A pop-up text always has its own colours, whatever it hangs under. -->
+    <Style Selector="ToolTip">
+      <Setter Property="Background" Value="{DynamicResource ListBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FrameBrush}" />
+    </Style>
+
+    <!-- the window "Verzoekjes": one card per request, and the large open/close button of the request box. Large and
+         plain on purpose: it is used during a show, also on a second screen further away. -->
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FrameBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlRadius}" />
+      <Setter Property="Padding" Value="12,10" />
+    </Style>
+    <Style Selector="Border.card TextBlock">
+      <Setter Property="FontSize" Value="15" />
+    </Style>
+    <Style Selector="Border.card TextBlock.label">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="Button.big">
+      <Setter Property="MinHeight" Value="56" />
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.card Button">
+      <Setter Property="MinWidth" Value="120" />
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="FontSize" Value="15" />
+    </Style>
+
+    <!-- small square buttons that only hold an icon (queue up/down, microphone settings) -->
+    <Style Selector="Button.iconbtn">
+      <Setter Property="MinWidth" Value="32" />
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+  </Application.Styles>
+</Application>

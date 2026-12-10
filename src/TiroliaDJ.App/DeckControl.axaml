@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="using:TiroliaDJ.Core"
+             x:Class="TiroliaDJ.App.DeckControl">
+  <Border BorderThickness="0" ClipToBounds="True"
+          Background="{DynamicResource DeckBrush}">
+    <DockPanel>
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="8">
+        <Border Grid.Column="0" Width="76" Height="76" ToolTip.Tip="{Binding [TipCover], Source={x:Static core:Loc.I}}" BorderBrush="{DynamicResource LcdBorderBrush}" BorderThickness="1"
+                VerticalAlignment="Top" Background="{DynamicResource CoverBrush}">
+          <Image x:Name="Cover" Stretch="UniformToFill" />
+        </Border>
+        <StackPanel Grid.Column="1" Margin="10,0,6,0" Spacing="4">
+          <Border Classes="lcd"><TextBlock x:Name="TitleText" Text="(empty)" TextTrimming="CharacterEllipsis" /></Border>
+          <!-- elapsed and length small, what is left large: that is what a DJ watches -->
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <TextBlock Text="{Binding [Cur], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+              <Border Classes="lcd" ToolTip.Tip="{Binding [TipElapsed], Source={x:Static core:Loc.I}}"><TextBlock x:Name="CurText" FontFeatures="+tnum" Text="0:00" HorizontalAlignment="Right" /></Border>
+              <TextBlock Text="{Binding [Tot], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+              <Border Classes="lcd" ToolTip.Tip="{Binding [TipTotal], Source={x:Static core:Loc.I}}"><TextBlock x:Name="TotText" FontFeatures="+tnum" Text="0:00" HorizontalAlignment="Right" /></Border>
+            </StackPanel>
+            <Border x:Name="RemBox" Grid.Column="2" Classes="lcd remaining" ToolTip.Tip="{Binding [TipRemaining], Source={x:Static core:Loc.I}}">
+              <TextBlock x:Name="RemText" FontFeatures="+tnum" Text="-0:00" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Right" />
+            </Border>
+          </Grid>
+          <Slider x:Name="PosSlider" ToolTip.Tip="{Binding [TipPosition], Source={x:Static core:Loc.I}}" Minimum="0" Maximum="1000" Value="0"
+                  Margin="0,-5,0,-5" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <StackPanel Orientation="Horizontal">
+              <Button x:Name="PlayBtn" Foreground="{DynamicResource PlayBrush}" Classes="tp first" ToolTip.Tip="{Binding [Play], Source={x:Static core:Loc.I}}">
+                <Path Classes="icon" Data="{StaticResource IconPlay}" />
+              </Button>
+              <Button x:Name="PauseBtn" Classes="tp middle" ToolTip.Tip="{Binding [Pause], Source={x:Static core:Loc.I}}">
+                <Path Classes="icon" Data="{StaticResource IconPause}" />
+              </Button>
+              <Button x:Name="StopBtn" Foreground="{DynamicResource StopBrush}" Classes="tp last" ToolTip.Tip="{Binding [Stop], Source={x:Static core:Loc.I}}">
+                <Path Classes="icon" Data="{StaticResource IconStop}" />
+              </Button>
+            </StackPanel>
+            <Button x:Name="CueBtn" Classes="tp text" Content="Cue" ToolTip.Tip="{Binding [CueTip], Source={x:Static core:Loc.I}}" ToolTip.ShowOnDisabled="True" />
+            <Button x:Name="EjectBtn" Classes="tp" ToolTip.Tip="{Binding [Eject], Source={x:Static core:Loc.I}}">
+              <Path Classes="icon" Data="{StaticResource IconEject}" />
+            </Button>
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Top" ToolTip.Tip="{Binding [TipDeckVu], Source={x:Static core:Loc.I}}">
+          <ProgressBar x:Name="VuL" Orientation="Vertical" Width="8" Height="96" Minimum="0" Maximum="1" />
+          <ProgressBar x:Name="VuR" Orientation="Vertical" Width="8" Height="96" Minimum="0" Maximum="1" />
+        </StackPanel>
+        <Slider x:Name="VolSlider" Grid.Column="3" Orientation="Vertical" Height="96" Minimum="0" Maximum="1"
+                Value="1" Margin="6,0,0,0" VerticalAlignment="Top" ToolTip.Tip="{Binding [DeckVolume], Source={x:Static core:Loc.I}}" />
+      </Grid>
+    </DockPanel>
+  </Border>
+</UserControl>

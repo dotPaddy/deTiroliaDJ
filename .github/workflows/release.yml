@@ -1,0 +1,116 @@
+name: Release
+
+# Run by hand: Actions > Release > Run workflow. Builds TiroliaDJ for Windows (zip) and Linux (tar.gz).
+# With "publish" ticked it also creates the GitHub release v<version> with both files attached.
+# The Windows exe is code signed through SignPath once the repository variable SIGNPATH_ENABLED is "true".
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version number, for example 0.1.0'
+        required: true
+        type: string
+      publish:
+        description: 'Create the GitHub release (otherwise only the downloads under the run)'
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows (win-x64)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publish
+        shell: bash
+        run: |
+          dotnet publish src/TiroliaDJ.App -p:PublishProfile=proef-win-x64 -p:Version=${{ inputs.version }} -o out/TiroliaDJ-win-x64 --nologo
+          rm -f out/TiroliaDJ-win-x64/*.pdb
+
+      - name: Upload unsigned files
+        if: vars.SIGNPATH_ENABLED == 'true'
+        id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: TiroliaDJ-win-x64-unsigned
+          path: out/TiroliaDJ-win-x64
+      - name: Sign with SignPath
+        if: vars.SIGNPATH_ENABLED == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 86400
+          output-artifact-directory: out/signed
+      - name: Use the signed files
+        if: vars.SIGNPATH_ENABLED == 'true'
+        shell: bash
+        run: |
+          rm -rf out/TiroliaDJ-win-x64
+          mv out/signed out/TiroliaDJ-win-x64
+
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path out/TiroliaDJ-win-x64 -DestinationPath out/TiroliaDJ-${{ inputs.version }}-win-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TiroliaDJ-${{ inputs.version }}-win-x64
+          path: out/TiroliaDJ-${{ inputs.version }}-win-x64.zip
+          if-no-files-found: error
+
+  linux:
+    name: Linux (linux-x64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publish and pack
+        run: |
+          dotnet publish src/TiroliaDJ.App -p:PublishProfile=proef-linux-x64 -p:Version=${{ inputs.version }} -o out/TiroliaDJ-linux-x64 --nologo
+          rm -f out/TiroliaDJ-linux-x64/*.pdb
+          # a tar.gz keeps the "executable" flag, a zip would lose it
+          tar -czf out/TiroliaDJ-${{ inputs.version }}-linux-x64.tar.gz -C out TiroliaDJ-linux-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TiroliaDJ-${{ inputs.version }}-linux-x64
+          path: out/TiroliaDJ-${{ inputs.version }}-linux-x64.tar.gz
+          if-no-files-found: error
+
+  release:
+    name: GitHub release
+    if: inputs.publish
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ inputs.version }}" dist/* --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" --title "TiroliaDJ ${{ inputs.version }}" \
+            --notes "TiroliaDJ ${{ inputs.version }}. Windows: unzip and start TiroliaDJ.App.exe. Linux: unpack the tar.gz and start TiroliaDJ.App (needs libmp3lame0 for the stream). Code signing policy: free code signing provided by SignPath.io, certificate by SignPath Foundation."

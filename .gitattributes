@@ -1,0 +1,10 @@
+# Normalise line endings in the repository; each OS checks out its own (the app is built on Windows and Linux).
+* text=auto
+
+*.png binary
+*.ico binary
+*.mp3 binary
+
+# The build scripts: Windows batch files need CRLF, shell scripts LF
+*.cmd text eol=crlf
+*.sh  text eol=lf

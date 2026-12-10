@@ -1,0 +1,326 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="using:TiroliaDJ.Core"
+        xmlns:local="using:TiroliaDJ.App"
+        x:Class="TiroliaDJ.App.MainWindow"
+        Icon="/Assets/Icons/record-waves.png" Title="TiroliaDJ" Width="1200" Height="820" MinWidth="900" MinHeight="600">
+  <DockPanel>
+
+    <!-- status bar -->
+    <Border DockPanel.Dock="Bottom" Classes="lcd" Margin="6,0,6,6">
+      <TextBlock x:Name="StatusText" />
+    </Border>
+
+    <!-- menu bar: menus on the left, on-air controls on the right -->
+    <DockPanel DockPanel.Dock="Top" Margin="6,4,6,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <CheckBox x:Name="AutoDjBox" Content="{Binding [AutoDj], Source={x:Static core:Loc.I}}" IsChecked="True" />
+        <TextBlock Text="{Binding [Crossfade], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+        <NumericUpDown x:Name="XfadeBox" Minimum="0" Maximum="20" Increment="0.5" Value="4" Width="124" MinHeight="0" Height="28" FormatString="0.0" />
+        <!-- the stream button, and next to it the station the stream goes to with an arrow to pick another (USER 25 nov):
+             only with more than one station; usable while the stream is off; the choice is kept -->
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <Button x:Name="StreamBtn" Content="● Start stream" />
+          <Button x:Name="StationMenuBtn" IsVisible="False" MaxWidth="260"
+                  ToolTip.Tip="{Binding [StationBoxTip], Source={x:Static core:Loc.I}}" />
+        </StackPanel>
+      </StackPanel>
+      <Menu VerticalAlignment="Center">
+      <MenuItem x:Name="ViewMenu" Header="{Binding [MenuView], Source={x:Static core:Loc.I}}">
+        <MenuItem x:Name="ViewDeckA" Header="Deck A" ToggleType="CheckBox" />
+        <MenuItem x:Name="ViewDeckB" Header="Deck B" ToggleType="CheckBox" />
+        <MenuItem x:Name="ViewMaster" Header="{Binding [Master], Source={x:Static core:Loc.I}}" ToggleType="CheckBox" />
+        <MenuItem x:Name="ViewLibrary" Header="{Binding [Library], Source={x:Static core:Loc.I}}" ToggleType="CheckBox" />
+        <MenuItem x:Name="ViewQueue" Header="{Binding [Queue], Source={x:Static core:Loc.I}}" ToggleType="CheckBox" />
+        <MenuItem x:Name="ViewHistory" Header="{Binding [History], Source={x:Static core:Loc.I}}" ToggleType="CheckBox" />
+        <MenuItem x:Name="ViewMic" Header="{Binding [MicTitle], Source={x:Static core:Loc.I}}" ToggleType="CheckBox" />
+        <MenuItem x:Name="ViewJingles" Header="{Binding [Jingles], Source={x:Static core:Loc.I}}" ToggleType="CheckBox" />
+      </MenuItem>
+      <MenuItem Header="{Binding [MenuLayout], Source={x:Static core:Loc.I}}">
+        <MenuItem x:Name="LayoutExportItem" Header="{Binding [LayoutExport], Source={x:Static core:Loc.I}}" />
+        <MenuItem x:Name="LayoutImportItem" Header="{Binding [LayoutImport], Source={x:Static core:Loc.I}}" />
+        <Separator />
+        <MenuItem x:Name="LayoutResetItem" Header="{Binding [LayoutReset], Source={x:Static core:Loc.I}}" />
+      </MenuItem>
+      <MenuItem x:Name="SettingsMenuItem" Header="{Binding [SettingsTitle], Source={x:Static core:Loc.I}}" />
+      <!-- only while the link with the website is switched on (Settings > Website) -->
+      <MenuItem x:Name="WebsiteMenu" Header="{Binding [MenuWebsite], Source={x:Static core:Loc.I}}" IsVisible="False">
+        <MenuItem x:Name="WebsiteRequestsItem" Header="{Binding [WebMenuRequests], Source={x:Static core:Loc.I}}" />
+        <MenuItem x:Name="WebsiteOpenItem" Header="{Binding [WebMenuOpenSite], Source={x:Static core:Loc.I}}" />
+        <Separator />
+        <MenuItem x:Name="WebsiteSettingsItem" Header="{Binding [WebMenuSettings], Source={x:Static core:Loc.I}}" />
+      </MenuItem>
+      </Menu>
+    </DockPanel>
+
+    <!-- on-air bar: always there, cannot be closed (a panel can, by a misclick). Red = on air. -->
+    <Border DockPanel.Dock="Top" Classes="onairbar">
+      <DockPanel>
+        <TextBlock x:Name="BarClock" DockPanel.Dock="Right" FontFeatures="+tnum" FontSize="20" FontWeight="SemiBold"
+                   VerticalAlignment="Center" Margin="12,0,8,0" Text="00:00:00" ToolTip.Tip="{Binding [TipClock], Source={x:Static core:Loc.I}}" />
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Border x:Name="StreamTile" Classes="tile">
+            <Panel>
+              <!-- invisible: keeps room for the listener line, so the bar never changes height when the count appears -->
+              <StackPanel Opacity="0" IsHitTestVisible="False">
+                <TextBlock Text="0" />
+                <TextBlock x:Name="ListenersRoom" Classes="sub" Text="0" />
+              </StackPanel>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="StreamTileText" FontFeatures="+tnum" />
+                <TextBlock x:Name="ListenersText" Classes="sub" FontFeatures="+tnum" IsVisible="False" />
+              </StackPanel>
+            </Panel>
+          </Border>
+          <Border x:Name="MicTile" Classes="tile"><TextBlock x:Name="MicTileText" /></Border>
+          <Border x:Name="AutoDjTile" Classes="tile"><TextBlock x:Name="AutoDjTileText" /></Border>
+          <!-- requests from the website: accent while the box is open, else grey; never amber or red (website trouble is
+               not broadcast trouble). Room for two lines, so a problem line never changes the bar's height. -->
+          <Border x:Name="WebsiteTile" Classes="tile" IsVisible="False" Cursor="Hand"
+                  ToolTip.Tip="{Binding [TipWebTile], Source={x:Static core:Loc.I}}">
+            <Panel>
+              <StackPanel Opacity="0" IsHitTestVisible="False">
+                <TextBlock Text="0" />
+                <TextBlock Classes="sub" Text="0" />
+              </StackPanel>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="WebsiteTileText" />
+                <TextBlock x:Name="WebsiteTileSub" Classes="sub" IsVisible="False" />
+              </StackPanel>
+            </Panel>
+          </Border>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- workspace tabs -->
+    <DockPanel DockPanel.Dock="Top" Margin="6,2,6,0">
+      <Button x:Name="TabAddBtn" DockPanel.Dock="Right" Padding="6,0" MinHeight="0" Height="22" ToolTip.Tip="{Binding [TabAdd], Source={x:Static core:Loc.I}}">
+        <Path Classes="line" Data="{StaticResource IconPlus}" />
+      </Button>
+      <TabStrip x:Name="Tabs" VerticalAlignment="Bottom" />
+    </DockPanel>
+
+
+    <!-- workspace: floating panels -->
+    <Canvas x:Name="Workspace" Margin="6" ClipToBounds="True">
+
+      <local:FloatingPanel x:Name="PanelDeckA" PanelId="deckA" Title="Deck A">
+        <local:DeckControl x:Name="DeckAView" />
+      </local:FloatingPanel>
+
+      <local:FloatingPanel x:Name="PanelDeckB" PanelId="deckB" Title="Deck B">
+        <local:DeckControl x:Name="DeckBView" />
+      </local:FloatingPanel>
+
+      <local:FloatingPanel x:Name="PanelMaster" PanelId="master" Title="{Binding [Master], Source={x:Static core:Loc.I}}">
+        <StackPanel Margin="8" Spacing="8" HorizontalAlignment="Center">
+          <!-- the clock moved to the on-air bar, which cannot be closed; the meters get the room -->
+          <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <ProgressBar x:Name="MasterL" ToolTip.Tip="{Binding [TipVuL], Source={x:Static core:Loc.I}}" Orientation="Vertical" Width="10" Height="130" Minimum="0" Maximum="1" />
+              <ProgressBar x:Name="MasterR" ToolTip.Tip="{Binding [TipVuR], Source={x:Static core:Loc.I}}" Orientation="Vertical" Width="10" Height="130" Minimum="0" Maximum="1" />
+              <Slider x:Name="MasterVol" ToolTip.Tip="{Binding [TipMasterVol], Source={x:Static core:Loc.I}}" Orientation="Vertical" Height="130" Minimum="0" Maximum="1" Value="1" Margin="8,0,0,0" />
+            </StackPanel>
+            <StackPanel Spacing="6" VerticalAlignment="Center">
+              <Button x:Name="XfadeAB" HorizontalAlignment="Stretch" ToolTip.Tip="{Binding [XfadeAB], Source={x:Static core:Loc.I}}">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <TextBlock Text="A" VerticalAlignment="Center" /><Path Classes="line" Data="{StaticResource IconArrowRight}" /><TextBlock Text="B" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button x:Name="XfadeBA" HorizontalAlignment="Stretch" ToolTip.Tip="{Binding [XfadeBA], Source={x:Static core:Loc.I}}">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <TextBlock Text="B" VerticalAlignment="Center" /><Path Classes="line" Data="{StaticResource IconArrowRight}" /><TextBlock Text="A" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+      </local:FloatingPanel>
+
+      <local:FloatingPanel x:Name="PanelQueue" PanelId="queue" Title="{Binding [Queue], Source={x:Static core:Loc.I}}">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="4" Margin="4">
+            <Button x:Name="QueueUpBtn" Classes="iconbtn" ToolTip.Tip="{Binding [QueueUpTip], Source={x:Static core:Loc.I}}">
+              <Path Classes="icon" Data="{StaticResource IconUp}" />
+            </Button>
+            <Button x:Name="QueueDownBtn" Classes="iconbtn" ToolTip.Tip="{Binding [QueueDownTip], Source={x:Static core:Loc.I}}">
+              <Path Classes="icon" Data="{StaticResource IconDown}" />
+            </Button>
+            <Button x:Name="QueueRemoveBtn" Content="{Binding [Remove], Source={x:Static core:Loc.I}}" />
+            <Button x:Name="QueueClearBtn" Content="{Binding [Clear], Source={x:Static core:Loc.I}}" />
+          </StackPanel>
+          <Grid>
+          <ListBox x:Name="QueueList">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="Auto,*">
+                  <!-- orange "!" badge: title and/or artist tag is missing -->
+                  <Border Width="14" Height="14" CornerRadius="7" Background="{DynamicResource WarnBrush}" Margin="0,0,6,0" VerticalAlignment="Center"
+                          IsVisible="{Binding IsIncomplete}" ToolTip.Tip="{Binding [IncompleteTags], Source={x:Static core:Loc.I}}">
+                    <TextBlock Text="!" Foreground="White" FontWeight="Bold" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <TextBlock Grid.Column="1" Text="{Binding Display}" ToolTip.ShowDelay="400" TextTrimming="CharacterEllipsis">
+                    <ToolTip.Tip>
+                      <MultiBinding Converter="{x:Static local:TrackTipConverter.Instance}" ConverterParameter="Display">
+                        <Binding Path="." />
+                        <Binding Path="HoverMode" Source="{x:Static local:UiPrefs.I}" />
+                      </MultiBinding>
+                    </ToolTip.Tip>
+                  </TextBlock>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <!-- drop position marker, shown while dragging over the queue -->
+          <Border x:Name="QueueDropLine" Height="3" Background="{DynamicResource AccentBrush}" VerticalAlignment="Top"
+                  HorizontalAlignment="Stretch" IsVisible="False" IsHitTestVisible="False" />
+          </Grid>
+        </DockPanel>
+      </local:FloatingPanel>
+
+      <local:FloatingPanel x:Name="PanelHistory" PanelId="history" Title="{Binding [History], Source={x:Static core:Loc.I}}">
+        <ListBox x:Name="HistoryList">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <!-- time and title apart, with equal-width digits, so every title starts in the same column; a jingle gets a
+                   small note in front of its title (it never changes the stream title and is never "played" on the website) -->
+              <Grid ColumnDefinitions="Auto,10,Auto,*" ToolTip.ShowDelay="400">
+                <TextBlock Text="{Binding TimeText}" FontFeatures="+tnum" MinWidth="58" />
+                <Path Grid.Column="2" Name="JingleMark" Data="{StaticResource JingleIcon-note}" Width="11" Height="11" Stretch="Uniform"
+                      Fill="{DynamicResource MutedBrush}" Margin="0,0,5,0" VerticalAlignment="Center" IsVisible="{Binding IsJingle}"
+                      ToolTip.Tip="{Binding [JingleMark], Source={x:Static core:Loc.I}}" />
+                <TextBlock Grid.Column="3" Text="{Binding TitleText}" TextTrimming="CharacterEllipsis" />
+                <ToolTip.Tip>
+                  <MultiBinding Converter="{x:Static local:TrackTipConverter.Instance}" ConverterParameter="Display">
+                    <Binding Path="Track" />
+                    <Binding Path="HoverMode" Source="{x:Static local:UiPrefs.I}" />
+                  </MultiBinding>
+                </ToolTip.Tip>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </local:FloatingPanel>
+
+      <local:FloatingPanel x:Name="PanelLibrary" PanelId="library" Title="{Binding [Library], Source={x:Static core:Loc.I}}">
+        <DockPanel>
+          <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Margin="4" PlaceholderText="{Binding [SearchHint], Source={x:Static core:Loc.I}}" />
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="4" Margin="4">
+            <Button x:Name="LoadABtn" Content="{Binding [LoadA], Source={x:Static core:Loc.I}}" />
+            <Button x:Name="LoadBBtn" Content="{Binding [LoadB], Source={x:Static core:Loc.I}}" />
+            <Button x:Name="QueueBtn" Content="{Binding [AddQueue], Source={x:Static core:Loc.I}}" />
+            <Button x:Name="PreviewBtn" Content="{Binding [Preview], Source={x:Static core:Loc.I}}" ToolTip.ShowOnDisabled="True" />
+            <TextBlock x:Name="CountText" VerticalAlignment="Center" Margin="12,0,0,0" />
+          </StackPanel>
+          <ListBox x:Name="CategoryList" DockPanel.Dock="Left" Width="170">
+            <!-- a narrow library (the jingle board beside it) gives the categories less room: a long name ends in "…" -->
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <DataGrid x:Name="TrackGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Extended"
+                    GridLinesVisibility="Horizontal" CanUserSortColumns="True" CanUserResizeColumns="True">
+            <DataGrid.Columns>
+              <!-- orange "!" badge for tracks whose title and/or artist tag is missing; sortable so they group together -->
+              <DataGridTemplateColumn SortMemberPath="IsIncomplete" Width="34" CanUserResize="False">
+                <DataTemplate>
+                  <Border Width="16" Height="16" CornerRadius="8" Background="{DynamicResource WarnBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                          IsVisible="{Binding IsIncomplete}" ToolTip.Tip="{Binding [IncompleteTags], Source={x:Static core:Loc.I}}">
+                    <TextBlock Text="!" Foreground="White" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                </DataTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{Binding [ColArtist], Source={x:Static core:Loc.I}}" SortMemberPath="Artist" Width="*">
+                <DataTemplate>
+                  <TextBlock Text="{Binding Artist}" ToolTip.ShowDelay="400" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="12,0">
+                    <ToolTip.Tip>
+                      <MultiBinding Converter="{x:Static local:TrackTipConverter.Instance}" ConverterParameter="Artist">
+                        <Binding Path="." />
+                        <Binding Path="HoverMode" Source="{x:Static local:UiPrefs.I}" />
+                      </MultiBinding>
+                    </ToolTip.Tip>
+                  </TextBlock>
+                </DataTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{Binding [ColTitle], Source={x:Static core:Loc.I}}" SortMemberPath="TitleShown" Width="2*">
+                <DataTemplate>
+                  <TextBlock Text="{Binding TitleShown}" ToolTip.ShowDelay="400" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="12,0">
+                    <ToolTip.Tip>
+                      <MultiBinding Converter="{x:Static local:TrackTipConverter.Instance}" ConverterParameter="Title">
+                        <Binding Path="." />
+                        <Binding Path="HoverMode" Source="{x:Static local:UiPrefs.I}" />
+                      </MultiBinding>
+                    </ToolTip.Tip>
+                  </TextBlock>
+                </DataTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{Binding [ColAlbum], Source={x:Static core:Loc.I}}" SortMemberPath="Album" Width="*">
+                <DataTemplate>
+                  <TextBlock Text="{Binding Album}" ToolTip.ShowDelay="400" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="12,0">
+                    <ToolTip.Tip>
+                      <MultiBinding Converter="{x:Static local:TrackTipConverter.Instance}" ConverterParameter="Album">
+                        <Binding Path="." />
+                        <Binding Path="HoverMode" Source="{x:Static local:UiPrefs.I}" />
+                      </MultiBinding>
+                    </ToolTip.Tip>
+                  </TextBlock>
+                </DataTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{Binding [ColTime], Source={x:Static core:Loc.I}}" SortMemberPath="DurationSeconds" Width="80">
+                <DataTemplate>
+                  <TextBlock Text="{Binding DurationText}" ToolTip.ShowDelay="400" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="12,0">
+                    <ToolTip.Tip>
+                      <MultiBinding Converter="{x:Static local:TrackTipConverter.Instance}" ConverterParameter="Time">
+                        <Binding Path="." />
+                        <Binding Path="HoverMode" Source="{x:Static local:UiPrefs.I}" />
+                      </MultiBinding>
+                    </ToolTip.Tip>
+                  </TextBlock>
+                </DataTemplate>
+              </DataGridTemplateColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </local:FloatingPanel>
+
+
+      <!-- the jingle board: filled from code (it moves to its own window and back as a whole) -->
+      <local:FloatingPanel x:Name="PanelJingles" PanelId="jingles" Title="{Binding [Jingles], Source={x:Static core:Loc.I}}" IsVisible="False" />
+
+      <local:FloatingPanel x:Name="PanelMic" PanelId="mic" Title="{Binding [MicTitle], Source={x:Static core:Loc.I}}">
+        <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="8" RowSpacing="6">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <Button x:Name="MicOnBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontWeight="SemiBold" />
+            <Button x:Name="MicSettingsBtn" Grid.Column="1" Classes="iconbtn" ToolTip.Tip="{Binding [Settings], Source={x:Static core:Loc.I}}">
+              <Path Classes="icon" Data="{StaticResource IconGear}" />
+            </Button>
+          </Grid>
+          <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="16" HorizontalAlignment="Center">
+            <StackPanel Spacing="2" HorizontalAlignment="Center" ToolTip.Tip="{Binding [MicMusicTip], Source={x:Static core:Loc.I}}">
+              <Slider x:Name="MicDuckSlider" Orientation="Vertical" Height="80" Minimum="-40" Maximum="0" Value="-12" HorizontalAlignment="Center" />
+              <TextBlock Text="{Binding [MicMusic], Source={x:Static core:Loc.I}}" FontSize="11" HorizontalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="2" HorizontalAlignment="Center" ToolTip.Tip="{Binding [MicMicTip], Source={x:Static core:Loc.I}}">
+              <Slider x:Name="MicGainSlider" Orientation="Vertical" Height="80" Minimum="-30" Maximum="20" Value="0" HorizontalAlignment="Center" />
+              <TextBlock Text="{Binding [MicMic], Source={x:Static core:Loc.I}}" FontSize="11" HorizontalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="2" HorizontalAlignment="Center" ToolTip.Tip="{Binding [MicMeterTip], Source={x:Static core:Loc.I}}">
+              <ProgressBar x:Name="MicMeter" Orientation="Vertical" Width="10" Height="80" Minimum="0" Maximum="1" HorizontalAlignment="Center" />
+              <TextBlock Text="dB" FontSize="11" HorizontalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+          <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+            <ToggleButton x:Name="MicAutoBtn" Content="Auto" ToolTip.Tip="{Binding [MicAutoTip], Source={x:Static core:Loc.I}}" />
+            <ToggleButton x:Name="MicStreamBtn" Content="{Binding [MicRouteStream], Source={x:Static core:Loc.I}}" ToolTip.Tip="{Binding [MicRouteStreamTip], Source={x:Static core:Loc.I}}" />
+            <ToggleButton x:Name="MicSpeakersBtn" Content="{Binding [MicRouteSpeakers], Source={x:Static core:Loc.I}}" ToolTip.Tip="{Binding [MicRouteSpeakersTip], Source={x:Static core:Loc.I}}" />
+            <ToggleButton x:Name="MicCueBtn" Content="{Binding [MicRouteCue], Source={x:Static core:Loc.I}}" ToolTip.Tip="{Binding [MicRouteCueTip], Source={x:Static core:Loc.I}}" ToolTip.ShowOnDisabled="True" />
+          </StackPanel>
+          <TextBlock Grid.Row="3" Text="{Binding [MicKeys], Source={x:Static core:Loc.I}}" FontSize="11" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" />
+        </Grid>
+      </local:FloatingPanel>
+    </Canvas>
+  </DockPanel>
+</Window>

@@ -1,0 +1,411 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="using:TiroliaDJ.Core"
+        x:Class="TiroliaDJ.App.SettingsWindow"
+        Icon="/Assets/Icons/record-waves.png" Title="{Binding [SettingsTitle], Source={x:Static core:Loc.I}}"
+        Width="780" Height="620" WindowStartupLocation="CenterOwner" CanResize="False">
+  <Window.Styles>
+    <!-- the stations stand under "Zenders" in the list on the left (USER 25 nov), a step inwards -->
+    <Style Selector="ListBox#Nav ListBoxItem.navsub">
+      <Setter Property="Padding" Value="26,4,10,4" />
+    </Style>
+    <!-- the pages of one station (USER 25 nov): real tabs, the open one filled, so it is clear which page shows -->
+    <Style Selector="TabControl#StationPages TabItem">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="16,7" />
+      <Setter Property="Margin" Value="0,0,4,0" />
+      <Setter Property="Background" Value="{DynamicResource ListBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FrameBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6,6,0,0" />
+    </Style>
+    <Style Selector="TabControl#StationPages TabItem:pointerover /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="{DynamicResource HeaderBrush}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <Style Selector="TabControl#StationPages TabItem:selected">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TabControl#StationPages TabItem:selected /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource OnAccentBrush}" />
+    </Style>
+    <Style Selector="TabControl#StationPages TabItem:selected /template/ Border#PART_SelectedPipe">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+  </Window.Styles>
+  <DockPanel>
+
+    <!-- OK / Cancel -->
+    <Border DockPanel.Dock="Bottom" Classes="dialogbar">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button x:Name="OkBtn" Classes="primary" Content="{Binding [Ok], Source={x:Static core:Loc.I}}" IsDefault="True" />
+        <Button x:Name="CancelBtn" Content="{Binding [Cancel], Source={x:Static core:Loc.I}}" IsCancel="True" />
+      </StackPanel>
+    </Border>
+
+    <!-- chapters -->
+    <ListBox x:Name="Nav" DockPanel.Dock="Left" Width="190" Background="{DynamicResource ListBrush}" BorderBrush="{DynamicResource FrameBrush}" BorderThickness="0,0,1,0" />
+
+    <!-- page header + page -->
+    <DockPanel>
+      <Border DockPanel.Dock="Top" Background="{DynamicResource HeaderBrush}" Padding="14,10" BorderBrush="{DynamicResource FrameBrush}" BorderThickness="0,0,0,1">
+        <TextBlock x:Name="PageTitle" FontSize="18" FontWeight="SemiBold" />
+      </Border>
+      <ScrollViewer>
+        <Panel Margin="18,14">
+
+          <!-- 0: General -->
+          <StackPanel x:Name="Page0" Spacing="10">
+            <Grid ColumnDefinitions="170,*">
+              <TextBlock Text="{Binding [Language], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+              <ComboBox x:Name="LangBox" Grid.Column="1" HorizontalAlignment="Stretch" />
+            </Grid>
+            <Grid ColumnDefinitions="170,*">
+              <TextBlock Text="{Binding [HoverInfo], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+              <ComboBox x:Name="HoverBox" Grid.Column="1" HorizontalAlignment="Stretch" />
+            </Grid>
+            <Grid ColumnDefinitions="170,*">
+              <TextBlock Text="{Binding [SkinLabel], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+              <ComboBox x:Name="SkinBox" Grid.Column="1" HorizontalAlignment="Stretch" />
+            </Grid>
+            <Grid ColumnDefinitions="170,*">
+              <TextBlock Text="{Binding [AppIconLabel], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+              <ComboBox x:Name="IconBox" Grid.Column="1" HorizontalAlignment="Stretch" />
+            </Grid>
+            <CheckBox x:Name="PlayAtStartBox" Content="{Binding [PlayAtStart], Source={x:Static core:Loc.I}}" />
+            <CheckBox x:Name="StartMusicBox" Content="{Binding [StartMusicWithStream], Source={x:Static core:Loc.I}}" />
+            <CheckBox x:Name="StopMusicBox" Content="{Binding [StopMusicWithStream], Source={x:Static core:Loc.I}}" />
+          </StackPanel>
+
+          <!-- 1: Music library -->
+          <StackPanel x:Name="Page1" Spacing="10" IsVisible="False">
+            <ListBox x:Name="LibFolders" Height="220" SelectionMode="Single" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button x:Name="AddFolderBtn" Content="{Binding [LibAdd], Source={x:Static core:Loc.I}}" />
+              <Button x:Name="RemoveFolderBtn" Content="{Binding [Remove], Source={x:Static core:Loc.I}}" />
+              <Button x:Name="ScanBtn" Content="{Binding [LibScanAll], Source={x:Static core:Loc.I}}" />
+            </StackPanel>
+            <TextBlock x:Name="ScanText" TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="8">
+              <TextBlock Text="{Binding [LibKeepMissing], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+              <NumericUpDown x:Name="KeepMissingNum" Grid.Column="1" Minimum="1" Maximum="365" Increment="1" FormatString="0" Width="140" />
+            </Grid>
+            <TextBlock Text="{Binding [LibKeepMissingHint], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" Opacity="0.75" />
+            <TextBlock x:Name="DbInfo" TextWrapping="Wrap" Opacity="0.75" />
+            <Button x:Name="OpenDataBtn" HorizontalAlignment="Left" Content="{Binding [OpenDataFolder], Source={x:Static core:Loc.I}}" />
+          </StackPanel>
+
+          <!-- 2: Audio output -->
+          <StackPanel x:Name="Page2" Spacing="10" IsVisible="False">
+            <Grid ColumnDefinitions="170,*">
+              <TextBlock Text="{Binding [MainDev], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+              <ComboBox x:Name="MainDev" Grid.Column="1" HorizontalAlignment="Stretch" />
+            </Grid>
+            <Grid ColumnDefinitions="170,*">
+              <TextBlock Text="{Binding [CueDev], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+              <ComboBox x:Name="CueDev" Grid.Column="1" HorizontalAlignment="Stretch" />
+            </Grid>
+            <TextBlock x:Name="CueOffNote" Text="{Binding [CueOffHint], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="170,0,0,0" IsVisible="False" />
+          </StackPanel>
+
+          <!-- 5: Stations (USER 24 nov, 25 nov): each station is a line under "Zenders" in the list on the left; everything
+               of the station shown is on the tabs below. The window edits copies; nothing counts before OK.
+               Which station the stream goes to is chosen in the main window, at "Stream starten". -->
+          <StackPanel x:Name="PageStations" Spacing="10" IsVisible="False">
+            <Grid ColumnDefinitions="170,*">
+              <TextBlock Text="{Binding [StationLabel], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+              <TextBox x:Name="StationLabelBox" Grid.Column="1" />
+            </Grid>
+            <TextBlock x:Name="StationInUseText" FontWeight="SemiBold" Margin="170,0,0,0" />
+            <TextBlock x:Name="StationPickHint" Text="{Binding [StationPickHint], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="170,0,0,0" IsVisible="False" />
+            <CheckBox x:Name="WebsiteEnabledBox" Content="{Binding [TiroliaStation], Source={x:Static core:Loc.I}}" />
+            <TextBlock Text="{Binding [TiroliaStationHint], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="28,0,0,0" />
+            <TabControl x:Name="StationPages" Margin="0,4,0,0">
+              <TabItem x:Name="ServerTab" Header="{Binding [StationTabServer], Source={x:Static core:Loc.I}}">
+                <StackPanel Spacing="10" Margin="0,10,0,0">
+                  <Grid ColumnDefinitions="170,*">
+                    <TextBlock Text="{Binding [ServerType], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+                    <ComboBox x:Name="Kind" Grid.Column="1" HorizontalAlignment="Stretch" />
+                  </Grid>
+                  <Grid ColumnDefinitions="170,*">
+                    <TextBlock Text="{Binding [Host], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+                    <TextBox x:Name="Host" Grid.Column="1" />
+                  </Grid>
+                  <Grid ColumnDefinitions="170,*">
+                    <TextBlock Text="{Binding [Port], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+                    <NumericUpDown x:Name="Port" Grid.Column="1" Minimum="1" Maximum="65535" FormatString="0" />
+                  </Grid>
+                  <Grid x:Name="RowMount" ColumnDefinitions="170,*">
+                    <TextBlock Text="{Binding [Mount], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+                    <TextBox x:Name="Mount" Grid.Column="1" />
+                  </Grid>
+                  <Grid x:Name="RowUser" ColumnDefinitions="170,*">
+                    <TextBlock Text="{Binding [UserIce], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+                    <TextBox x:Name="User" Grid.Column="1" />
+                  </Grid>
+                  <Grid ColumnDefinitions="170,*">
+                    <TextBlock Text="{Binding [Password], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+                    <TextBox x:Name="Password" Grid.Column="1" PasswordChar="●" />
+                  </Grid>
+                  <Grid x:Name="RowSid" ColumnDefinitions="170,*">
+                    <TextBlock Text="{Binding [Sid], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+                    <NumericUpDown x:Name="Sid" Grid.Column="1" Minimum="1" Maximum="999" FormatString="0" />
+                  </Grid>
+                  <Grid ColumnDefinitions="170,*">
+                    <TextBlock Text="{Binding [Bitrate], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+                    <ComboBox x:Name="Bitrate" Grid.Column="1" HorizontalAlignment="Stretch" />
+                  </Grid>
+                  <Border Background="{DynamicResource InfoBrush}" BorderBrush="{DynamicResource InfoBorderBrush}" BorderThickness="1" Padding="8" Margin="0,6,0,0">
+                    <TextBlock Text="{Binding [StreamInfo], Source={x:Static core:Loc.I}}" FontSize="12" TextWrapping="Wrap" />
+                  </Border>
+
+                  <!-- the listener count in the on-air bar: its own settings, so changing them never reconnects the stream -->
+                  <TextBlock Text="{Binding [ListenersTitle], Source={x:Static core:Loc.I}}" FontWeight="Bold" Margin="0,10,0,0" />
+                  <CheckBox x:Name="ListenersShowBox" Content="{Binding [ListenersShow], Source={x:Static core:Loc.I}}" />
+                  <StackPanel Spacing="4" IsEnabled="{Binding #ListenersShowBox.IsChecked}">
+                    <TextBlock Text="{Binding [ListenersUrl], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" />
+                    <TextBox x:Name="ListenersUrl" />
+                    <TextBlock x:Name="ListenersUrlHint" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </StackPanel>
+              </TabItem>
+              <TabItem x:Name="StationTab" Header="{Binding [StationTabStation], Source={x:Static core:Loc.I}}">
+                <StackPanel Spacing="10" Margin="0,10,0,0">
+                  <Grid ColumnDefinitions="170,*">
+                    <TextBlock Text="{Binding [StationName], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+                    <TextBox x:Name="StationName" Grid.Column="1" />
+                  </Grid>
+                  <Grid ColumnDefinitions="170,*">
+                    <TextBlock Text="{Binding [Description], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+                    <TextBox x:Name="Description" Grid.Column="1" />
+                  </Grid>
+                  <Grid ColumnDefinitions="170,*">
+                    <TextBlock Text="{Binding [Genre], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+                    <TextBox x:Name="Genre" Grid.Column="1" />
+                  </Grid>
+                  <Grid ColumnDefinitions="170,*">
+                    <TextBlock Text="{Binding [Website], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+                    <TextBox x:Name="Website" Grid.Column="1" />
+                  </Grid>
+                  <CheckBox x:Name="PublicBox" Content="{Binding [PublicList], Source={x:Static core:Loc.I}}" Margin="170,0,0,0" />
+                </StackPanel>
+              </TabItem>
+              <TabItem x:Name="TitleTab" Header="{Binding [StationTabTitle], Source={x:Static core:Loc.I}}">
+                <StackPanel Spacing="8" Margin="0,10,0,0">
+                  <Grid ColumnDefinitions="170,*">
+                    <TextBlock Text="{Binding [Caption], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+                    <TextBox x:Name="Caption" Grid.Column="1" />
+                  </Grid>
+                  <TextBlock Text="{Binding [CaptionHint], Source={x:Static core:Loc.I}}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="170,0,0,0" />
+                  <TextBlock x:Name="CaptionPreview" FontStyle="Italic" TextWrapping="Wrap" Margin="170,0,0,0" />
+                  <!-- which characters the title may hold: never a reason to reconnect, only the next title changes -->
+                  <Grid ColumnDefinitions="170,*" Margin="0,10,0,0">
+                    <TextBlock Text="{Binding [TitleChars], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+                    <ComboBox x:Name="TitleCharsBox" Grid.Column="1" HorizontalAlignment="Stretch" />
+                  </Grid>
+                  <TextBlock Text="{Binding [TitleCharsHint], Source={x:Static core:Loc.I}}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="170,0,0,0" />
+                  <TextBlock x:Name="TitleCharsExample" FontStyle="Italic" TextWrapping="Wrap" Margin="170,0,0,0" />
+                </StackPanel>
+              </TabItem>
+              <!-- only for a Tirolia-Express station: the website link (its own settings, so changing them never reconnects the stream) -->
+              <TabItem x:Name="TiroliaTab" Header="{Binding [StationTabTirolia], Source={x:Static core:Loc.I}}" IsVisible="{Binding #WebsiteEnabledBox.IsChecked}">
+                <StackPanel Spacing="10" Margin="0,10,0,0">
+                  <TextBlock Text="{Binding [WebIntro], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+                  <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="170,*">
+                      <TextBlock Text="{Binding [WebUrl], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+                      <TextBox x:Name="WebsiteUrl" Grid.Column="1" />
+                    </Grid>
+                    <TextBlock x:Name="WebsiteUrlHint" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="170,0,0,0" />
+                    <Border Background="{DynamicResource InfoBrush}" BorderBrush="{DynamicResource InfoBorderBrush}" BorderThickness="1" Padding="8">
+                      <TextBlock x:Name="WebsiteStatus" TextWrapping="Wrap" />
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button x:Name="WebsiteLoginBtn" MinWidth="140" Content="{Binding [WebLogin], Source={x:Static core:Loc.I}}" />
+                      <Button x:Name="WebsiteLogoutBtn" MinWidth="140" Content="{Binding [WebLogout], Source={x:Static core:Loc.I}}" />
+                    </StackPanel>
+                    <!-- "Instellingen ophalen van Tirolia-Express" (USER 24 nov): the defaults of Beheer > TiroliaDJ, after a look at what changes -->
+                    <Separator Margin="0,4" />
+                    <Button x:Name="FetchStationBtn" HorizontalAlignment="Left" Content="{Binding [FetchStation], Source={x:Static core:Loc.I}}" />
+                    <TextBlock Text="{Binding [FetchStationHint], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+                    <TextBlock x:Name="FetchStationNote" TextWrapping="Wrap" FontWeight="SemiBold" IsVisible="False" />
+                    <Separator Margin="0,4" />
+                    <!-- what plays to the website's list (USER 24 nov): off = only the stream server gets it, the website reads it there -->
+                    <CheckBox x:Name="WebsiteNowPlayingBox" Content="{Binding [WebNowPlaying], Source={x:Static core:Loc.I}}" Margin="0,6,0,0" />
+                    <TextBlock Text="{Binding [WebNowPlayingHint], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="28,0,0,0" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding [WebStreamNote], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+                </StackPanel>
+              </TabItem>
+            </TabControl>
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+              <Button x:Name="CopyStationBtn" Content="{Binding [StationCopy], Source={x:Static core:Loc.I}}" />
+              <Button x:Name="DeleteStationBtn" Content="{Binding [StationDelete], Source={x:Static core:Loc.I}}" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- 6: Sound (tone control + volume leveling) -->
+          <StackPanel x:Name="Page6" Spacing="10" IsVisible="False">
+            <TextBlock Text="{Binding [EqTitle], Source={x:Static core:Loc.I}}" FontWeight="Bold" />
+            <Grid ColumnDefinitions="170,*,70" RowDefinitions="Auto,Auto,Auto">
+              <TextBlock Grid.Row="0" Text="{Binding [EqLow], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+              <Slider Grid.Row="0" Grid.Column="1" x:Name="EqLowSlider" Minimum="-12" Maximum="12" />
+              <TextBlock Grid.Row="0" Grid.Column="2" x:Name="EqLowValue" VerticalAlignment="Center" HorizontalAlignment="Right" />
+              <TextBlock Grid.Row="1" Text="{Binding [EqMid], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+              <Slider Grid.Row="1" Grid.Column="1" x:Name="EqMidSlider" Minimum="-12" Maximum="12" />
+              <TextBlock Grid.Row="1" Grid.Column="2" x:Name="EqMidValue" VerticalAlignment="Center" HorizontalAlignment="Right" />
+              <TextBlock Grid.Row="2" Text="{Binding [EqHigh], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+              <Slider Grid.Row="2" Grid.Column="1" x:Name="EqHighSlider" Minimum="-12" Maximum="12" />
+              <TextBlock Grid.Row="2" Grid.Column="2" x:Name="EqHighValue" VerticalAlignment="Center" HorizontalAlignment="Right" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="170,0,0,0">
+              <Button x:Name="EqFlatBtn" Content="{Binding [EqFlat], Source={x:Static core:Loc.I}}" />
+            </StackPanel>
+            <TextBlock Text="{Binding [EqHint], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+
+            <Separator Margin="0,4" />
+            <Grid ColumnDefinitions="170,*">
+              <TextBlock Text="{Binding [LevelMode], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+              <ComboBox x:Name="LevelBox" Grid.Column="1" HorizontalAlignment="Stretch" />
+            </Grid>
+            <Border Background="{DynamicResource InfoBrush}" BorderBrush="{DynamicResource InfoBorderBrush}" BorderThickness="1" Padding="8">
+              <TextBlock x:Name="LevelDesc" TextWrapping="Wrap" FontSize="12" />
+            </Border>
+            <StackPanel x:Name="RadioRow" Spacing="6">
+              <Grid ColumnDefinitions="170,*">
+                <TextBlock Text="{Binding [RadioStrength], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+                <ComboBox x:Name="RadioBox" Grid.Column="1" HorizontalAlignment="Stretch" />
+              </Grid>
+              <TextBlock Text="{Binding [RadioStrengthHint], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="170,0,0,0" />
+              <Expander x:Name="RadioAdvancedBox" Margin="0,4,0,0">
+                <Expander.Header>
+                  <TextBlock Text="{Binding [RadioAdvanced], Source={x:Static core:Loc.I}}" />
+                </Expander.Header>
+                <StackPanel Spacing="8" Margin="4">
+                  <TextBlock Text="{Binding [RadioAdvancedHint], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+                  <Grid ColumnDefinitions="170,*,70">
+                    <TextBlock Text="{Binding [RadioAgcTarget], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" FontSize="12" />
+                    <Slider Grid.Column="1" x:Name="AgcSlider" Minimum="-30" Maximum="-6" />
+                    <TextBlock Grid.Column="2" x:Name="AgcValue" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="12" />
+                  </Grid>
+                  <Grid ColumnDefinitions="80,*,10,*,10,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                    <TextBlock Grid.Column="1" Text="{Binding [RadioThreshold], Source={x:Static core:Loc.I}}" FontSize="12" HorizontalAlignment="Center" />
+                    <TextBlock Grid.Column="3" Text="{Binding [RadioRatio], Source={x:Static core:Loc.I}}" FontSize="12" HorizontalAlignment="Center" />
+                    <TextBlock Grid.Column="5" Text="{Binding [RadioBandGain], Source={x:Static core:Loc.I}}" FontSize="12" HorizontalAlignment="Center" />
+
+                    <TextBlock Grid.Row="1" Text="{Binding [RadioBandBass], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" FontSize="12" />
+                    <StackPanel Grid.Row="1" Grid.Column="1">
+                      <Slider x:Name="BassThr" Minimum="-60" Maximum="0" />
+                      <TextBlock x:Name="BassThrValue" FontSize="11" HorizontalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="3">
+                      <Slider x:Name="BassRatio" Minimum="1" Maximum="20" />
+                      <TextBlock x:Name="BassRatioValue" FontSize="11" HorizontalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="5">
+                      <Slider x:Name="BassGain" Minimum="-24" Maximum="24" />
+                      <TextBlock x:Name="BassGainValue" FontSize="11" HorizontalAlignment="Center" />
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="2" Text="{Binding [RadioBandMid], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" FontSize="12" />
+                    <StackPanel Grid.Row="2" Grid.Column="1">
+                      <Slider x:Name="MidThr" Minimum="-60" Maximum="0" />
+                      <TextBlock x:Name="MidThrValue" FontSize="11" HorizontalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Grid.Column="3">
+                      <Slider x:Name="MidRatio" Minimum="1" Maximum="20" />
+                      <TextBlock x:Name="MidRatioValue" FontSize="11" HorizontalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Grid.Column="5">
+                      <Slider x:Name="MidGain" Minimum="-24" Maximum="24" />
+                      <TextBlock x:Name="MidGainValue" FontSize="11" HorizontalAlignment="Center" />
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="3" Text="{Binding [RadioBandTreble], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" FontSize="12" />
+                    <StackPanel Grid.Row="3" Grid.Column="1">
+                      <Slider x:Name="TrebleThr" Minimum="-60" Maximum="0" />
+                      <TextBlock x:Name="TrebleThrValue" FontSize="11" HorizontalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="3" Grid.Column="3">
+                      <Slider x:Name="TrebleRatio" Minimum="1" Maximum="20" />
+                      <TextBlock x:Name="TrebleRatioValue" FontSize="11" HorizontalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="3" Grid.Column="5">
+                      <Slider x:Name="TrebleGain" Minimum="-24" Maximum="24" />
+                      <TextBlock x:Name="TrebleGainValue" FontSize="11" HorizontalAlignment="Center" />
+                    </StackPanel>
+                  </Grid>
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Button x:Name="RadioResetBtn" Content="{Binding [RadioReset], Source={x:Static core:Loc.I}}" />
+                  </StackPanel>
+                  <TextBlock x:Name="RadioCustomNote" Text="{Binding [RadioCustomNote], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" FontSize="12" FontStyle="Italic" IsVisible="False" />
+                </StackPanel>
+              </Expander>
+            </StackPanel>
+
+            <StackPanel x:Name="MeasureBox" Spacing="8" Margin="0,8,0,0">
+              <TextBlock Text="{Binding [LevelAnalysisTitle], Source={x:Static core:Loc.I}}" FontWeight="Bold" />
+              <TextBlock x:Name="LevelStats" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button x:Name="MeasureBtn" MinWidth="170" />
+                <ProgressBar x:Name="LevelBar" Width="260" Height="10" Minimum="0" Maximum="1" IsVisible="False" VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBlock x:Name="LevelStatus" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding [LevelNote], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- 7: Microphone -->
+          <StackPanel x:Name="Page7" Spacing="10" IsVisible="False">
+            <Grid ColumnDefinitions="260,*">
+              <TextBlock Text="{Binding [MicDevice], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+              <ComboBox x:Name="MicDeviceBox" Grid.Column="1" HorizontalAlignment="Stretch" />
+            </Grid>
+            <Grid ColumnDefinitions="260,*">
+              <TextBlock Text="{Binding [MicGainLabel], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" TextWrapping="Wrap" />
+              <NumericUpDown x:Name="MicGainNum" Grid.Column="1" Minimum="-30" Maximum="20" Increment="1" FormatString="0" HorizontalAlignment="Left" Width="140" />
+            </Grid>
+            <CheckBox x:Name="MicLowCutBox" Content="{Binding [MicLowCut], Source={x:Static core:Loc.I}}" />
+            <Grid ColumnDefinitions="260,*">
+              <TextBlock Text="{Binding [MicGateLabel], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" TextWrapping="Wrap" />
+              <NumericUpDown x:Name="MicGateNum" Grid.Column="1" Minimum="-80" Maximum="-20" Increment="1" FormatString="0" HorizontalAlignment="Left" Width="140" />
+            </Grid>
+            <Grid ColumnDefinitions="260,*">
+              <TextBlock Text="{Binding [MicLevelTitle], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+              <ProgressBar x:Name="MicLevelBar" Grid.Column="1" Height="12" Minimum="0" Maximum="1" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+            </Grid>
+            <TextBlock Text="{Binding [MicTestHint], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+
+            <CheckBox x:Name="MicDuckBox" Content="{Binding [MicDuckAuto], Source={x:Static core:Loc.I}}" Margin="0,10,0,0" />
+            <CheckBox x:Name="MicDuckSpeakersBox" Content="{Binding [MicDuckSpeakers], Source={x:Static core:Loc.I}}" />
+            <Grid ColumnDefinitions="260,*">
+              <TextBlock Text="{Binding [MicDuckAmount], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+              <NumericUpDown x:Name="MicDuckNum" Grid.Column="1" Minimum="0" Maximum="40" Increment="1" FormatString="0" HorizontalAlignment="Left" Width="140" />
+            </Grid>
+            <Grid ColumnDefinitions="260,*">
+              <TextBlock Text="{Binding [MicDuckHold], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+              <NumericUpDown x:Name="MicHoldNum" Grid.Column="1" Minimum="0" Maximum="5000" Increment="100" FormatString="0" HorizontalAlignment="Left" Width="140" />
+            </Grid>
+            <Grid ColumnDefinitions="260,*">
+              <TextBlock Text="{Binding [MicDuckRelease], Source={x:Static core:Loc.I}}" VerticalAlignment="Center" />
+              <NumericUpDown x:Name="MicReleaseNum" Grid.Column="1" Minimum="50" Maximum="5000" Increment="100" FormatString="0" HorizontalAlignment="Left" Width="140" />
+            </Grid>
+
+            <TextBlock Text="{Binding [MicRouteTitle], Source={x:Static core:Loc.I}}" FontWeight="Bold" Margin="0,10,0,0" />
+            <CheckBox x:Name="MicToStreamBox" Content="{Binding [MicRouteStreamTip], Source={x:Static core:Loc.I}}" />
+            <CheckBox x:Name="MicToSpeakersBox" Content="{Binding [MicRouteSpeakersTip], Source={x:Static core:Loc.I}}" />
+            <CheckBox x:Name="MicToCueBox" Content="{Binding [MicRouteCueTip], Source={x:Static core:Loc.I}}" />
+            <TextBlock Text="{Binding [MicRouteNote], Source={x:Static core:Loc.I}}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+          </StackPanel>
+
+        </Panel>
+      </ScrollViewer>
+    </DockPanel>
+  </DockPanel>
+</Window>
