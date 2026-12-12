@@ -2,7 +2,7 @@ name: Release
 
 # Run by hand: Actions > Release > Run workflow. Builds TiroliaDJ for Windows (zip) and Linux (tar.gz).
 # With "publish" ticked it also creates the GitHub release v<version> with both files attached.
-# The Windows exe is code signed through SignPath once the repository variable SIGNPATH_ENABLED is "true".
+# The Windows exe is code signed through SignPath only if the repository variable SIGNPATH_ENABLED is "true" (off for now).
 
 on:
   workflow_dispatch:
@@ -113,4 +113,4 @@ jobs:
         run: |
           gh release create "v${{ inputs.version }}" dist/* --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" --title "TiroliaDJ ${{ inputs.version }}" \
-            --notes "TiroliaDJ ${{ inputs.version }}. Windows: unzip and start TiroliaDJ.App.exe. Linux: unpack the tar.gz and start TiroliaDJ.App (needs libmp3lame0 for the stream). Code signing policy: free code signing provided by SignPath.io, certificate by SignPath Foundation."
+            --notes "TiroliaDJ ${{ inputs.version }}. Windows: unzip and start TiroliaDJ.App.exe. Linux: unpack the tar.gz and start TiroliaDJ.App (needs libmp3lame0 for the stream)."
